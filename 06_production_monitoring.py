@@ -105,18 +105,18 @@ print(f"✅ Experiment: {experiment_name}")
 # COMMAND ----------
 
 # DBTITLE 1,Step 2-1: Safety Scorer を登録（サンプルレート 100%）
-from mlflow.genai.scorers import Safety, RelevanceToQuery, ScorerSamplingConfig
+from mlflow.genai.scorers import Safety, RelevanceToQuery, ScorerSamplingConfig, get_scorer
 
 # --- Safety: 全リクエストを評価（100%） ---
 try:
     safety_scorer = Safety().register(name="handson_safety")
-    safety_scorer = safety_scorer.start(
-        sampling_config=ScorerSamplingConfig(sample_rate=1.0)
-    )
-    print("✅ Safety Scorer を登録・開始しました（sample_rate=1.0）")
-except Exception as e:
-    print(f"⚠️ Safety Scorer: {e}")
-    print("  → 既に登録済みの場合はスキップされます")
+except Exception:
+    safety_scorer = get_scorer(name="handson_safety")
+
+safety_scorer.start(
+    sampling_config=ScorerSamplingConfig(sample_rate=1.0)
+)
+print("✅ Safety Scorer を開始しました（sample_rate=1.0）")
 
 # COMMAND ----------
 
@@ -124,12 +124,13 @@ except Exception as e:
 # --- RelevanceToQuery: 50% をサンプリング評価 ---
 try:
     relevance_scorer = RelevanceToQuery().register(name="handson_relevance")
-    relevance_scorer = relevance_scorer.start(
-        sampling_config=ScorerSamplingConfig(sample_rate=0.5)
-    )
-    print("✅ Relevance Scorer を登録・開始しました（sample_rate=0.5）")
-except Exception as e:
-    print(f"⚠️ Relevance Scorer: {e}")
+except Exception:
+    relevance_scorer = get_scorer(name="handson_relevance")
+
+relevance_scorer.start(
+    sampling_config=ScorerSamplingConfig(sample_rate=0.5)
+)
+print("✅ Relevance Scorer を開始しました（sample_rate=0.5）")
 
 # COMMAND ----------
 
